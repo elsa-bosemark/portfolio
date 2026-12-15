@@ -37,8 +37,6 @@
 @media(max-width: 760px) {
   .paper-hero-assembly .paper-mosaic > div:is(:nth-child(11n + 5), :nth-child(11n + 6), :nth-child(11n + 7)) { filter: saturate(6); }
 }
-.paper-header-follower { position: absolute; top: 0; left: 0; width: 44px; height: 44px; border-radius: 50%; background: #8e89b32e; mix-blend-mode: multiply; pointer-events: none; z-index: 4; opacity: 0; }
-.paper-header-follower[data-visible="true"] { opacity: 1; }
 .portfolio-2027 .paper-masthead h1 { text-align: center; margin: 40px 24px 0; }
 .paper-introduction { position: relative; padding: 40px 0 48px; }
 .paper-introduction, .paper-cases::before { background: #fff; box-shadow: var(--paper-strip-shadow); }
@@ -79,7 +77,7 @@ html[data-motion="reduce"] .paper-contact-row .paper-contact-icon svg { transfor
 .paper-protected-visual { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; min-height: 250px; overflow: hidden; border-radius: var(--paper-radius); }
 .paper-protected-visual::after, .paper-case-visual::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: var(--paper-inset); }
 .paper-protected-visual--openai { background: #fff; }
-.paper-protected-visual--openai img { width: 99.708px; height: 99.708px; }
+.paper-protected-visual--openai img { flex: none; width: 99.708px; height: 99.708px; }
 .paper-protected-visual--amazon { padding: 28px; background: linear-gradient(135deg, #c8dcf5, #c7b5e8); }
 .paper-amazon-crop { position: relative; width: 100%; height: auto; max-height: 100%; aspect-ratio: 1883 / 1270; overflow: hidden; }
 .paper-protected-visual--amazon .paper-amazon-crop img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: auto; object-fit: initial; }
@@ -199,7 +197,8 @@ html[data-theme] .portfolio-2027 .paper-education .paper-education-title { font-
   .paper-section-heading { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 36px; }
   .paper-subheading { margin-bottom: 28px; }
   .paper-protected-row, .paper-case-row { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .paper-protected-visual { height: auto; min-height: 0; aspect-ratio: 1.6; }
+  /* width: 100% — items with an aspect-ratio don't stretch in a grid by default (Safari shrinks them to the logo's width). */
+  .paper-protected-visual { width: 100%; height: auto; min-height: 0; aspect-ratio: 1.6; }
   /* Let the Amazon preview size from its width instead of being squeezed into a fixed-ratio box. */
   .paper-protected-visual--amazon { display: block; aspect-ratio: auto; padding: 16px; }
   .paper-protected-rows { gap: 48px; }

@@ -81,10 +81,10 @@ describe("Figma homepage", () => {
     expect(screen.queryByRole("button", { name: /sound effects/i })).not.toBeInTheDocument();
   });
 
-  it("keeps the header mosaic static and non-interactive", () => {
+  it("keeps the header mosaic static, with no cursor follower", () => {
     const { container } = render(<MemoryRouter><Homepage2027 /></MemoryRouter>);
     expect(screen.queryAllByRole("button", { name: /Reverse paper cutout/ })).toHaveLength(0);
     expect(container.querySelectorAll(".paper-mosaic button")).toHaveLength(0);
-    expect(container.querySelector(".paper-masthead .paper-header-follower")).toBeInTheDocument();
+    expect(container.querySelector(".paper-header-follower")).not.toBeInTheDocument();
   });
 });
