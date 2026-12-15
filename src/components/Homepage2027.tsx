@@ -17,14 +17,14 @@ const projects = [
     name: "Carta", slug: "carta", role: "Design Lead, UI/UX Designer, 2024–2026",
     title: "A clearer path to graduation",
     summary: "Led design for Carta’s latest launch. This case study highlights my degree tracker designs, which clarify requirements and next steps toward graduation.",
-    skills: ["Design leadership", "Engineering handoff"], image: "artwork-carta.webp",
+    skills: ["Design leadership", "Engineering handoff"], image: "artwork-carta.webp", imageWidth: 1400, imageHeight: 852,
     metric: "95%", outcome: "of Stanford students use the course-planning platform.",
   },
   {
     name: "Focal", slug: "focal", role: "Product Designer, Intern, Summer 2024",
     title: "Making outdoor heating easier to use",
     summary: "Identified high-impact UX improvements at an outdoor-heating startup ahead of scaling and go-to-market. Conducted 50+ guest interviews and 10+ experiments, translating findings into prioritized recommendations for the CEO and CTO.",
-    skills: ["Field research", "Physical–digital experiences"], image: "artwork-focal.webp",
+    skills: ["Field research", "Physical–digital experiences"], image: "artwork-focal.webp", imageWidth: 1400, imageHeight: 1009,
     metric: "+160%", outcome: "guest interactions after redesigning heater controls.",
   },
 ];
@@ -90,7 +90,7 @@ export default function Homepage2027() {
         <div className="paper-case-rows">{projects.map(project => <article className={`paper-case-row paper-case-row--${project.slug}`} key={project.slug}>
           <Link to={`/case-study/${project.slug}`} className="paper-case-visual" aria-label={`View ${project.name} case study`}>
             <PaperAction presentation secondary className="paper-case-cursor">View case study</PaperAction>
-            <ProgressiveImage src={asset(project.image)} alt={`${project.name} project overview`} width="800" height="600" loading="lazy" />
+            <ProgressiveImage src={asset(project.image)} alt={`${project.name} project overview`} width={project.imageWidth} height={project.imageHeight} loading="lazy" />
           </Link>
           <div className="paper-case-copy">
             <CompanyLogo name={project.name} />
