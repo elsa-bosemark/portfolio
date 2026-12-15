@@ -1,5 +1,4 @@
 import { cloneElement } from "react";
-import HeaderFollower from "./HeaderFollower";
 
 const imgMosaicTile00 = `${import.meta.env.BASE_URL}portfolio-2027/mosaic-tile00.svg`;
 const imgMosaicTile03 = `${import.meta.env.BASE_URL}portfolio-2027/mosaic-tile03.svg`;
@@ -195,6 +194,6 @@ export default function PaperMosaic({ decorative = false }: { decorative?: boole
           </div>
   );
   if (decorative) return <div aria-hidden="true">{mosaic}</div>;
-  return <>{cloneElement(mosaic, { "aria-hidden": true })}<HeaderFollower /></>;
+  return cloneElement(mosaic, { "aria-hidden": true });
 }
 
