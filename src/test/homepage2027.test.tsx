@@ -81,25 +81,10 @@ describe("Figma homepage", () => {
     expect(screen.queryByRole("button", { name: /sound effects/i })).not.toBeInTheDocument();
   });
 
-  it("reverses cutout relief and restores it on a second click", () => {
+  it("keeps the header mosaic static and non-interactive", () => {
     const { container } = render(<MemoryRouter><Homepage2027 /></MemoryRouter>);
-    const cutouts = screen.getAllByRole("button", { name: /Reverse paper cutout/ });
-    expect(cutouts).toHaveLength(33);
-    const image = cutouts[0].querySelector("img")!;
-    const original = image.getAttribute("src");
-    fireEvent.click(cutouts[0]);
-    expect(cutouts[0]).toHaveAttribute("aria-pressed", "true");
-    expect(image).toHaveAttribute("src", original);
-    const alternate = cutouts[0].querySelector<HTMLImageElement>("img.paper-relief-alternate")!;
-    expect(alternate.src).toMatch(/^data:image\/svg\+xml/);
-    const svg = decodeURIComponent(alternate.src.split(",").slice(1).join(","));
-    expect(svg).not.toContain("undefined");
-    const outerFilter = svg.match(/<filter id="filter0_[\s\S]*?<\/filter>/)?.[0];
-    expect(outerFilter).toContain('operator="arithmetic"');
-    expect(outerFilter).toContain('result="effect8_innerShadow');
-    fireEvent.click(cutouts[0]);
-    expect(cutouts[0]).toHaveAttribute("aria-pressed", "false");
-    expect(image).toHaveAttribute("src", original);
+    expect(screen.queryAllByRole("button", { name: /Reverse paper cutout/ })).toHaveLength(0);
+    expect(container.querySelectorAll(".paper-mosaic button")).toHaveLength(0);
     expect(container.querySelector(".paper-masthead .paper-header-follower")).toBeInTheDocument();
   });
 });

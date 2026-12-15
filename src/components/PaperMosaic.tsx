@@ -1,85 +1,5 @@
-import { Children, cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactElement, type HTMLAttributes } from "react";
+import { cloneElement } from "react";
 import HeaderFollower from "./HeaderFollower";
-
-const svgSources = import.meta.glob("../../public/portfolio-2027/mosaic-tile*.svg", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
-const reversedSources = new Map<string, string>();
-
-function reverseSvg(source: string) {
-  const name = source.split("/").pop()!;
-  if (reversedSources.has(name)) return reversedSources.get(name)!;
-  const original = svgSources[`../../public/portfolio-2027/${name}`];
-  if (!original) return source;
-  const reversed = original.replace(/<filter\b[\s\S]*?<\/filter>/g, filter => {
-    // The rectangle's surrounding inset relief stays fixed; only its inner shape toggles.
-    if (/id="filter0_/.test(filter)) return filter;
-    const inset = filter.includes('operator="arithmetic"');
-    const last = [...filter.matchAll(/result="(effect[^"]+)"/g)].at(-1)?.[1];
-    if (inset) {
-      return filter
-        .replace(/<feComposite\b[^>]*\/>/g, "")
-        .replace(/<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"\/>/, '<feFlood flood-opacity="0" result="shape"/>')
-        .replace("</filter>", `<feBlend in="SourceGraphic" in2="${last}"/></filter>`);
-    }
-    return filter
-      .replace(/(<feFlood[^>]*\/>)/, '$1<feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>')
-      .replace(/(<feGaussianBlur[^>]*\/>)/g, '$1<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>')
-      .replace(/in2="BackgroundImageFix" result="effect/g, 'in2="shape" result="effect')
-      .replace(new RegExp(`<feBlend mode="normal" in="SourceGraphic" in2="${last}" result="shape"/>`), "");
-  });
-  const url = `data:image/svg+xml,${encodeURIComponent(reversed)}`;
-  reversedSources.set(name, url);
-  return url;
-}
-
-function ReliefTile({ tile, index }: { tile: ReactElement<HTMLAttributes<HTMLElement>>; index: number }) {
-  const [pressed, setPressed] = useState(false);
-  const root = useRef<HTMLButtonElement>(null);
-  const imageChild = Children.toArray(tile.props.children).find(child => isValidElement(child) && child.type === "img") as ReactElement<{ src: string }> | undefined;
-  const source = imageChild ? svgSources[`../../public/portfolio-2027/${imageChild.props.src.split("/").pop()}`] : undefined;
-  const strength = useMemo(() => {
-    const filter = source?.match(/<filter id="filter1_[\s\S]*?<\/filter>/)?.[0];
-    const alphas = filter ? [...filter.matchAll(/<feColorMatrix(?![^>]*in="SourceAlpha")[^>]*values="([^"]+)"/g)].map(match => Number(match[1].trim().split(/\s+/)[18])) : [];
-    return filter ? Math.min(1, Math.max(0, ...alphas) / .4) : undefined;
-  }, [source]);
-  useEffect(() => {
-    const shape = root.current?.querySelector<HTMLElement>(":scope > div[data-node-id]");
-    const originalLayer = shape ?? root.current?.querySelector<HTMLImageElement>("img");
-    if (!originalLayer) return;
-    const alternate = originalLayer.cloneNode(true) as HTMLElement;
-    originalLayer.classList.add("paper-relief-original");
-    alternate.classList.add("paper-relief-alternate");
-    alternate.setAttribute("aria-hidden", "true");
-    const shadowElements = shape ? [shape, ...shape.querySelectorAll<HTMLElement>("div")] : [];
-    const alternateElements = [alternate, ...alternate.querySelectorAll<HTMLElement>("div")];
-    // Read all computed shadows before writing any styles. Toggle only opacity later.
-    const shadows = shadowElements.map(element => getComputedStyle(element).boxShadow);
-    const shadow = shadows.find(value => value && value !== "none");
-    if (root.current) {
-      root.current.dataset.initialDepth = shadow?.includes("inset") ? "inset" : "raised";
-      if (shadow) {
-        const alphas = [...shadow.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)].map(match => Number(match[1]));
-        root.current.dataset.shadowStrength = String(Math.min(1, Math.max(0, ...alphas) / .4));
-      }
-    }
-    shadowElements.forEach((element, index) => {
-      const original = shadows[index];
-      if (!original || original === "none") return;
-      element.dataset.originalShadow = original;
-      alternateElements[index].style.boxShadow = original.split(/,(?![^()]*\))/).map(layer => layer.includes("inset") ? layer.replace(/\binset\s*/g, "") : `inset ${layer.trim()}`).join(", ");
-    });
-    if (alternate instanceof HTMLImageElement) {
-      alternate.src = reverseSvg(alternate.getAttribute("src")!);
-      void alternate.decode?.().catch(() => {});
-    }
-    originalLayer.after(alternate);
-    return () => { alternate.remove(); originalLayer.classList.remove("paper-relief-original"); };
-  }, []);
-  const toggle = () => {
-    setPressed(!pressed);
-  };
-  return <button {...tile.props} ref={root} type="button" data-shadow-strength={strength} aria-label={`Reverse paper cutout ${index + 1} shadow`} aria-pressed={pressed}
-    onClick={toggle}>{tile.props.children}</button>;
-}
 
 const imgMosaicTile00 = `${import.meta.env.BASE_URL}portfolio-2027/mosaic-tile00.svg`;
 const imgMosaicTile03 = `${import.meta.env.BASE_URL}portfolio-2027/mosaic-tile03.svg`;
@@ -275,6 +195,6 @@ export default function PaperMosaic({ decorative = false }: { decorative?: boole
           </div>
   );
   if (decorative) return <div aria-hidden="true">{mosaic}</div>;
-  return <>{cloneElement(mosaic, { children: Children.map(mosaic.props.children, (tile, index) => <ReliefTile key={index} tile={tile} index={index} />) })}<HeaderFollower /></>;
+  return <>{cloneElement(mosaic, { "aria-hidden": true })}<HeaderFollower /></>;
 }
 
